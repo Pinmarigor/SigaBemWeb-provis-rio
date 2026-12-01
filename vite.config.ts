@@ -14,6 +14,11 @@ export default defineConfig({
         secure: false,
       },
 
+      '/api/dashboard': {
+        target: 'http://192.168.0.77:8090',
+        changeOrigin: true,
+      },
+
       '/api/buses': {
         target: 'http://192.168.0.77:8090',
         changeOrigin: true,
