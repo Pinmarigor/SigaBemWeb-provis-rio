@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Marker, Popup, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
+import toast from "react-hot-toast";
 import { fetchBuses } from "../../../services/mapService";
 import type { Bus } from "../../../types/map";
 
@@ -34,20 +35,13 @@ export default function GpsLayer() {
     useEffect(() => {
         const loadBuses = async () => {
             const center = map.getCenter();
-            console.log(`[GPS] Buscando módulos em: ${center.lat}, ${center.lng}`);
-
+            try {
             const data = await fetchBuses(center.lat, center.lng, 10000);
-
             if (data) {
-                console.log(`[GPS] Módulos encontrados: ${data.length}`);
-
-                if (data.length > 0) {
-                    data.forEach((b: Bus) => {
-                        console.log(`[GPS] Atualizando módulo: #${b.bus_id}`);
-                    });
-                }
-
                 setBuses(data);
+            }
+            } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Erro ao carregar ônibus.", { id: "bus-error" });
             }
         };
 

@@ -1,18 +1,6 @@
+import { authHeaders, fastApiFetch } from "./authenticatedFetch";
 import { API_URL } from "../constants/map";
 import type { Stop, Pcd, DadosFiltro, Bus, CtmStop } from "../types/map";
-
-function getAuthHeaders(): HeadersInit {
-    const token = localStorage.getItem("token");
-
-    if (!token || token === "undefined") {
-        console.error("Token de autenticação não encontrado.");
-        return {};
-    }
-
-    return {
-        Authorization: `Bearer ${token}`,
-    };
-}
 
 const CTM_STOPS_URL = "/apictm/stop";
 
@@ -56,25 +44,9 @@ async function loadAllCtmStops(): Promise<Stop[]> {
         try {
             const response = await fetch(CTM_STOPS_URL);
 
-            if (!response.ok) {
-                console.error(
-                    `Erro ao buscar paradas do CTM: HTTP ${response.status}`
-                );
-                return [];
-            }
-
-            let data: unknown;
-            try {
-                data = await response.json();
-            } catch (jsonError) {
-                console.error("Erro ao analisar JSON retornado pelo CTM:", jsonError);
-                return [];
-            }
-
-            if (!Array.isArray(data)) {
-                console.error("Resposta da API do CTM não é um array válido.");
-                return [];
-            }
+            if (!response.ok) throw new Error(`Serviço de paradas indisponível (HTTP ${response.status}).`);
+            const data: unknown = await response.json();
+            if (!Array.isArray(data)) throw new Error("Resposta inválida do serviço de paradas.");
 
             const validStops: Stop[] = [];
             for (const item of data as CtmStop[]) {
@@ -107,9 +79,6 @@ async function loadAllCtmStops(): Promise<Stop[]> {
             }
 
             return validStops;
-        } catch (error) {
-            console.error("Erro ao carregar paradas de ônibus do CTM:", error);
-            return [];
         } finally {
             inFlightStopsRequest = null;
         }
@@ -157,32 +126,23 @@ export async function fetchPcds(
         neighborhood: neigh,
     } = dadosFiltro;
 
+    const params = new URLSearchParams({ minAge: String(minAge), maxAge: String(maxAge), gender, disability, city, neigh });
+    let response: Response;
     try {
-        const response = await fetch(
-            `${API_URL}/pcd/search?minAge=${minAge}&maxAge=${maxAge}&gender=${gender}&disability=${disability}&city=${city}&neigh=${neigh}`,
-            {
-                headers: getAuthHeaders(),
-            }
-        );
-
-        if (!response.ok) {
-            const text = await response.text();
-
-            console.error(
-                `Erro ao buscar PCDs: HTTP ${response.status}`,
-                text
-            );
-
-            return [];
-        }
-
-        const data = await response.json();
-
-        return Array.isArray(data) ? data : [];
-    } catch (error) {
-        console.error("Erro ao buscar PCDs:", error);
-        return [];
+        response = await fetch(`${API_URL}/pcd/search?${params}`, { headers: authHeaders() });
+    } catch {
+        throw new Error("Erro de rede ao buscar pessoas.");
     }
+    if (response.status === 401) {
+        window.dispatchEvent(new Event('session-invalid'));
+        throw new Error("Sessão inválida. Faça login novamente.");
+    }
+    if (response.status === 403) throw new Error("Usuário sem permissão para consultar pessoas.");
+    if (response.status === 503) throw new Error("Serviço de pessoas temporariamente indisponível.");
+    if (!response.ok) throw new Error(`Erro ao buscar pessoas (HTTP ${response.status}).`);
+    const data: unknown = await response.json();
+    if (!Array.isArray(data)) throw new Error("Resposta inválida do serviço de pessoas.");
+    return data as Pcd[];
 }
 
 interface ApiBus {
@@ -199,29 +159,15 @@ export async function fetchBuses(
     longitude: number,
     radius: number = 2000
 ): Promise<Bus[] | null> {
-    try {
-        const response = await fetch(
-            'api/buses',
-            //`http://192.168.0.77:8090/api/buses`,
-            //`https://labgeo3.recife.ifpe.edu.br/api/buses`,
-            //`${API_URL}/buses/nearby?lat=${latitude}&lon=${longitude}&radius=${radius}`,
-            {
-                headers: getAuthHeaders(),
-            }
-        );
-
-        if (!response.ok) {
-            const text = await response.text();
-            console.error(`Erro ao buscar ônibus: HTTP ${response.status}`, text);
-            return null;
-        }
+    void latitude; void longitude; void radius;
+    {
+        const response = await fastApiFetch('buses');
 
         const data: ApiBus[] = await response.json();
 
-        console.log("API inexistente: " + `${API_URL}/buses/nearby?lat=${latitude}&lon=${longitude}&radius=${radius}`);
 
         if (!Array.isArray(data)) {
-            return [];
+            throw new Error("Resposta inválida do serviço de ônibus.");
         }
 
         const buses: Bus[] = data.map((apiBus) => ({
@@ -234,8 +180,5 @@ export async function fetchBuses(
         }));
 
         return buses;
-    } catch (error) {
-        console.error("Erro ao buscar ônibus de gps:", error);
-        return null;
     }
 }

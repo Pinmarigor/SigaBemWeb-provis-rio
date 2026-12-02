@@ -12,14 +12,13 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const { handleLogin: login } = useAuth();
+  const { handleLogin: login, user: authenticatedUser, loading: authLoading } = useAuth();
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) navigate("/Home");
-  }, [navigate]);
+    if (!authLoading && authenticatedUser) navigate("/Home", { replace: true });
+  }, [navigate, authenticatedUser, authLoading]);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -29,7 +28,6 @@ export default function LoginForm() {
     try {
       await login(user.cpf, user.password);
     } catch (err) {
-      console.error(err);
       if(err instanceof Error) {
         setError(err.message);
       } else {

@@ -1,16 +1,9 @@
-import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import type { ReactNode } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 
-interface PrivateRouteProps {
-  children: ReactNode; 
-}
-
-export default function PrivateRoute({ children }: PrivateRouteProps) {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    return <Navigate to="/Login" replace />;
-  }
-
-  return children;
+export default function PrivateRoute({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <p>Validando sessão...</p>;
+  return user ? children : <Navigate to="/Login" replace />;
 }

@@ -1,6 +1,7 @@
 // src/layers/StopLayer.tsx
 
 import { useState, useEffect, useRef } from "react";
+import toast from "react-hot-toast";
 import { Circle, Marker, Popup, useMapEvents } from "react-leaflet";
 import { fetchStops } from "../../../services/mapService";
 import {
@@ -70,7 +71,7 @@ export default function StopLayer() {
                     ...initialAddresses,
                 }));
             } catch (error) {
-                console.error("Erro ao carregar paradas próximas:", error);
+                toast.error(error instanceof Error ? error.message : "Erro ao carregar paradas.", { id: "stops-error" });
                 setStops([]);
             }
         },
@@ -152,4 +153,4 @@ export default function StopLayer() {
                 })}
         </>
     );
-}
+}

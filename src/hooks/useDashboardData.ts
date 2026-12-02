@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { fastApiFetch } from '../services/authenticatedFetch';
 import type { DashboardStats } from '../types/dashboard';
 
 export const useDashboardData = () => {
@@ -10,7 +11,7 @@ export const useDashboardData = () => {
     const controller = new AbortController();
     const fetchData = async () => {
       try {
-        const response = await fetch('/api/dashboard', { signal: controller.signal });
+        const response = await fastApiFetch('dashboard', controller.signal);
         if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
         const result: DashboardStats = await response.json();
         if (!controller.signal.aborted) setData(result);

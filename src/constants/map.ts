@@ -1,4 +1,4 @@
-export const API_URL = "https://labgeo3.recife.ifpe.edu.br/sigabem/api";
+export const API_URL = "/sigabem/api";
 
 export const MAP_CENTER: [number, number] = [-8.0476, -34.877];
 export const MAP_ZOOM = 13;

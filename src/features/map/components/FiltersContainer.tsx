@@ -50,7 +50,6 @@ export default function FiltersContainer({ onSubmitDados, activeForm }: FiltersC
         neighborhood: selectedNeighborhood as Neighborhood
       }
     ); 
-    console.log("dados enviados");
   };
  
   return (

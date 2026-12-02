@@ -5,7 +5,7 @@ import Login from "../pages/Login";
 import Line from "../pages/Lines";
 import Notifications from "../pages/Notifications";
 import Dashboard from "../pages/Dashboard";
-// import PrivateRoute from "../features/auth/components/PrivateRoute";
+import PrivateRoute from "../features/auth/components/PrivateRoute";
 
 export default function AppRoutes() {
   return (
@@ -17,27 +17,27 @@ export default function AppRoutes() {
       <Route
         path="/Home"
         element={
-          // <PrivateRoute>
+          <PrivateRoute>
             <Home />
-          // </PrivateRoute>
+          </PrivateRoute>
         }
       />
 
       <Route
         path="/Dashboard"
         element={
-          // <PrivateRoute>
+          <PrivateRoute>
             <Dashboard />
-          // </PrivateRoute>
+          </PrivateRoute>
         }
       />
 
       <Route
         path="/Lines"
         element={
-          // <PrivateRoute>
+          <PrivateRoute>
             <Line />
-          // </PrivateRoute>
+          </PrivateRoute>
         }
       />
 
@@ -45,9 +45,9 @@ export default function AppRoutes() {
       <Route
         path="/Notifications"
         element={
-          // <PrivateRoute>
+          <PrivateRoute>
             <Notifications />
-          // </PrivateRoute>
+          </PrivateRoute>
         }
       />
 

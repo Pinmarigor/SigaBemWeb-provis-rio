@@ -1,6 +1,7 @@
 // src/layers/PcdLayer.tsx
 
 import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
 import { Circle, Popup } from "react-leaflet";
 import { fetchPcds } from "../../../services/mapService";
 import { disabilityColors } from "../../../constants/map";
@@ -15,8 +16,13 @@ export default function PcdLayer({ dadosFiltro }: PcdLayerProps) {
 
     useEffect(() => {
         async function loadPcds() {
-            const data = await fetchPcds(dadosFiltro);
-            setPcds(data);
+            try {
+                const data = await fetchPcds(dadosFiltro);
+                setPcds(data);
+            } catch (error) {
+                setPcds([]);
+                toast.error(error instanceof Error ? error.message : "Erro ao buscar pessoas.", { id: "pcd-error" });
+            }
         }
         loadPcds();
     }, [dadosFiltro]);
